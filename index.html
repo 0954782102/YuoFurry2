@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YouFurry — відео та рекомендації</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP BAR (знизу-панель вгорі) -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><circle cx='14' cy='14' r='12' fill='%23ff6b81'/><text x='50%' y='55%' text-anchor='middle' font-size='14' font-family='Arial' fill='white'>YF</text></svg>" alt="YouFurry logo">
+      <span class="title">YouFurry</span>
+    </div>
+
+    <nav class="top-actions">
+      <button class="icon-btn" data-where="home">Головна</button>
+      <button class="icon-btn" data-where="explore">Дослідити</button>
+      <button class="icon-btn" data-where="subscriptions">Підписки</button>
+      <button class="icon-btn" data-where="library">Бібліотека</button>
+    </nav>
+
+    <div class="profile-actions">
+      <button id="btn-upload" class="pill">Завантажити</button>
+      <button id="btn-profile" class="circle">UA</button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <main class="container">
+    <aside class="leftcol">
+      <ul class="side-menu">
+        <li class="active">Рекомендації</li>
+        <li>Тренди</li>
+        <li>Музика</li>
+        <li>Нове</li>
+        <li>Ігри</li>
+      </ul>
+    </aside>
+
+    <section class="content">
+      <div class="hero">
+        <h2>Рекомендовано для вас</h2>
+        <p class="muted">Сучасний стиль від YouFurry — пошук знизу, панелі зверху, все зроблено з увагою до деталей.</p>
+      </div>
+
+      <div id="videos" class="video-grid">
+        <!-- Відео-картки динамічно створюються script.js -->
+      </div>
+    </section>
+
+    <aside class="rightcol">
+      <div class="suggestions-card">
+        <h3>Що дивитись далі</h3>
+        <ul id="side-suggestions"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- BOTTOM SEARCH (фиксований внизу) -->
+  <div class="bottom-search">
+    <div class="search-inner">
+      <input id="searchInput" type="search" placeholder="Пошук відео, каналів, тем…" />
+      <button id="searchBtn" class="search-btn">🔍</button>
+    </div>
+    <div class="mini-controls">
+      <button id="btn-refresh">🔁 Оновити</button>
+      <button id="btn-filters">⚙ Фільтри</button>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-overlay" class="modal-overlay hidden"></div>
+
+  <!-- 1) Consent (великий текст) -->
+  <div id="consentModal" class="modal hidden">
+    <h2>Угода користувача — Уважно, будь ласка</h2>
+    <div class="modal-body scroll">
+      <p>Ласкаво просимо до YouFurry. Прочитайте уважно наступну угоду перед тим, як продовжити. Використовуючи цей додаток, ви погоджуєтесь із тим, що:</p>
+      <ol>
+        <li>Цей продукт є тестовим додатком для демонстрації інтерфейсу та користувацьких сценаріїв. Деякі функції можуть бути недоступні або працювати не так, як очікується.</li>
+        <li>Вся інформація, отримана під час користування (наприклад, пошукові запити, історія переглядів, базові технічні дані пристрою), може бути тимчасово зберігатись локально в додатку для поліпшення досвіду користувача. Ви маєте право видалити такі дані у будь-який час.</li>
+        <li>У додатку можуть бути елементи стороннього вмісту (посилання на відео, зовнішні плеєри, рекламні блоки) — ми не несемо повної відповідальності за зовнішній контент та його політики конфіденційності.</li>
+        <li>Ви погоджуєтесь не використовувати інтерфейс для порушення законів або для розповсюдження матеріалів, що порушують права третіх осіб.</li>
+        <li>Ми залишаємо за собою право вносити зміни до цього тексту угоди та оновлювати функціонал додатку. Про важливі зміни буде повідомлено в оновленнях.</li>
+      </ol>
+
+      <p class="muted small">Цей текст — зразок довгої угоди користувача, що замінює типовий короткий текст. Якщо у вас є питання щодо умов — зв'яжіться з розробником.</p>
+    </div>
+
+    <div class="modal-footer">
+      <button id="consentDecline" class="btn-secondary">Відмовитись</button>
+      <button id="consentAccept" class="btn-primary">Погоджуюсь і продовжити</button>
+    </div>
+  </div>
+
+  <!-- 2) Testing warning -->
+  <div id="warningModal" class="modal hidden">
+    <h2>Попередження — Тестування</h2>
+    <div class="modal-body">
+      <p>Це тестова версія програми. Деякі функції можуть працювати некоректно або бути тимчасово відключені. Будь ласка, використовуйте додаток обережно та повідомляйте про баги.</p>
+      <p class="muted small">Мета — перевірити інтерфейс та логіку; не використовуйте додаток для відповідальних дій без додаткової перевірки.</p>
+    </div>
+    <div class="modal-footer">
+      <button id="warningClose" class="btn-primary">Я розумію</button>
+    </div>
+  </div>
+
+  <!-- 3) Registration / Sign in -->
+  <div id="authModal" class="modal hidden">
+    <h2>Реєстрація або вхід</h2>
+    <div class="modal-body">
+      <p>Щоб зберігати ваші вподобання та підписки, зареєструйтесь або увійдіть.</p>
+      <div class="auth-buttons">
+        <button id="btn-register" class="btn-primary big">Реєстрація</button>
+        <button id="btn-login" class="btn-secondary big">Увійти</button>
+      </div>
+      <div class="auth-note muted small">Реєстрація тут — демонстраційна. Ніяких реальних облікових записів не створюється.</div>
+    </div>
+    <div class="modal-footer">
+      <button id="authLater" class="btn-link">Пізніше</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
