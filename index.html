@@ -1,128 +1,142 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>YouFurry — відео та рекомендації</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouFurry</title>
+<style>
+/* CSS як раніше */
+:root{--bg:#0f0f0f;--bg-secondary:#181818;--accent:#ff004d;--text:#f1f1f1;--text-dim:#b3b3b3;--border:#2a2a2a;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Inter","Roboto",sans-serif;}
+body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh;}
+header{display:flex;justify-content:space-between;align-items:center;background:var(--bg-secondary);padding:12px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+.logo{font-size:20px;font-weight:700;color:var(--accent);letter-spacing:0.5px;}
+.top-actions{display:flex;gap:10px;}
+.icon-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;padding:8px 14px;border-radius:20px;font-size:15px;transition:.2s;}
+.icon-btn:hover{background:#242424;color:white;}
+.icon-btn.active{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 0 8px rgba(255,0,77,0.4);}
+.categories{display:flex;overflow-x:auto;padding:10px 12px;gap:8px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:56px;z-index:45;}
+.category-btn{flex-shrink:0;padding:6px 14px;background:var(--bg-secondary);color:var(--text-dim);border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:.25s;font-size:14px;}
+.category-btn:hover{background:#2a2a2a;color:white;}
+.category-btn.active{background:var(--accent);color:white;font-weight:600;box-shadow:0 0 6px rgba(255,0,77,0.5);}
+main{flex:1;display:flex;flex-direction:row;padding:16px;gap:24px;}
+#videos{flex:3;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.card{background:var(--bg-secondary);border-radius:12px;overflow:hidden;transition:.25s;border:1px solid var(--border);cursor:pointer;}
+.card:hover{transform:translateY(-3px);box-shadow:0 0 12px rgba(0,0,0,0.4);}
+.thumb{background:linear-gradient(135deg,#202020,#2d2d2d);height:150px;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:13px;}
+.meta{display:flex;gap:10px;padding:10px 12px 12px;}
+.avatar{width:36px;height:36px;background:var(--border);border-radius:50%;}
+.title{font-size:14px;color:var(--text);font-weight:600;margin-bottom:2px;}
+.sub{font-size:13px;color:var(--text-dim);}
+aside{flex:1;min-width:220px;}
+aside h3{font-size:16px;margin-bottom:10px;color:var(--text);}
+#side-suggestions{list-style:none;font-size:14px;color:var(--text-dim);}
+#side-suggestions li{padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:.2s;}
+#side-suggestions li:hover{color:white;}
+.search-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg-secondary);border-top:1px solid var(--border);display:flex;justify-content:center;align-items:center;padding:8px;gap:8px;z-index:40;}
+.search-bar input{width:60%;max-width:500px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--text);padding:8px 14px;outline:none;transition:.2s;}
+.search-bar input:focus{border-color:var(--accent);box-shadow:0 0 6px rgba(255,0,77,0.5);}
+.search-btn{background:var(--accent);border:none;color:#fff;border-radius:20px;padding:8px 16px;cursor:pointer;transition:.2s;font-weight:600;}
+.search-btn:hover{background:#ff2a6b;}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100;}
+.modal{background:var(--bg-secondary);border-radius:16px;padding:24px;width:90%;max-width:450px;color:var(--text);border:1px solid var(--border);box-shadow:0 0 12px rgba(0,0,0,0.4);text-align:center;animation:pop .3s ease;}
+.modal h2{color:var(--accent);margin-bottom:10px;}
+.modal p{color:var(--text-dim);font-size:14px;margin-bottom:18px;}
+.modal .btn{background:var(--accent);border:none;padding:10px 16px;border-radius:10px;color:white;font-weight:600;cursor:pointer;margin:4px;transition:.2s;}
+.modal .btn:hover{background:#ff2a6b;}
+.hidden{display:none;}
+@keyframes pop{from{transform:scale(0.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+@media(max-width:768px){main{flex-direction:column;}aside{order:-1;}#videos{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}.search-bar input{width:80%;}}
+</style>
 </head>
 <body>
-  <!-- TOP BAR (знизу-панель вгорі) -->
-  <header class="topbar">
-    <div class="brand">
-      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><circle cx='14' cy='14' r='12' fill='%23ff6b81'/><text x='50%' y='55%' text-anchor='middle' font-size='14' font-family='Arial' fill='white'>YF</text></svg>" alt="YouFurry logo">
-      <span class="title">YouFurry</span>
-    </div>
 
-    <nav class="top-actions">
-      <button class="icon-btn" data-where="home">Головна</button>
-      <button class="icon-btn" data-where="explore">Дослідити</button>
-      <button class="icon-btn" data-where="subscriptions">Підписки</button>
-      <button class="icon-btn" data-where="library">Бібліотека</button>
-    </nav>
-
-    <div class="profile-actions">
-      <button id="btn-upload" class="pill">Завантажити</button>
-      <button id="btn-profile" class="circle">UA</button>
-    </div>
-  </header>
-
-  <!-- MAIN LAYOUT -->
-  <main class="container">
-    <aside class="leftcol">
-      <ul class="side-menu">
-        <li class="active">Рекомендації</li>
-        <li>Тренди</li>
-        <li>Музика</li>
-        <li>Нове</li>
-        <li>Ігри</li>
-      </ul>
-    </aside>
-
-    <section class="content">
-      <div class="hero">
-        <h2>Рекомендовано для вас</h2>
-        <p class="muted">Сучасний стиль від YouFurry — пошук знизу, панелі зверху, все зроблено з увагою до деталей.</p>
-      </div>
-
-      <div id="videos" class="video-grid">
-        <!-- Відео-картки динамічно створюються script.js -->
-      </div>
-    </section>
-
-    <aside class="rightcol">
-      <div class="suggestions-card">
-        <h3>Що дивитись далі</h3>
-        <ul id="side-suggestions"></ul>
-      </div>
-    </aside>
-  </main>
-
-  <!-- BOTTOM SEARCH (фиксований внизу) -->
-  <div class="bottom-search">
-    <div class="search-inner">
-      <input id="searchInput" type="search" placeholder="Пошук відео, каналів, тем…" />
-      <button id="searchBtn" class="search-btn">🔍</button>
-    </div>
-    <div class="mini-controls">
-      <button id="btn-refresh">🔁 Оновити</button>
-      <button id="btn-filters">⚙ Фільтри</button>
-    </div>
+<header>
+  <div class="logo">YouFurry</div>
+  <div class="top-actions">
+    <button class="icon-btn active">Головна</button>
+    <button class="icon-btn">Дослідити</button>
+    <button class="icon-btn">Підписки</button>
+    <button class="icon-btn">Бібліотека</button>
   </div>
+</header>
 
-  <!-- MODALS -->
-  <div id="modal-overlay" class="modal-overlay hidden"></div>
+<div class="categories">
+  <button class="category-btn active">Рекомендації</button>
+  <button class="category-btn">Тренди</button>
+  <button class="category-btn">Музика</button>
+  <button class="category-btn">Нове</button>
+  <button class="category-btn">Ігри</button>
+</div>
 
-  <!-- 1) Consent (великий текст) -->
-  <div id="consentModal" class="modal hidden">
-    <h2>Угода користувача — Уважно, будь ласка</h2>
-    <div class="modal-body scroll">
-      <p>Ласкаво просимо до YouFurry. Прочитайте уважно наступну угоду перед тим, як продовжити. Використовуючи цей додаток, ви погоджуєтесь із тим, що:</p>
-      <ol>
-        <li>Цей продукт є тестовим додатком для демонстрації інтерфейсу та користувацьких сценаріїв. Деякі функції можуть бути недоступні або працювати не так, як очікується.</li>
-        <li>Вся інформація, отримана під час користування (наприклад, пошукові запити, історія переглядів, базові технічні дані пристрою), може бути тимчасово зберігатись локально в додатку для поліпшення досвіду користувача. Ви маєте право видалити такі дані у будь-який час.</li>
-        <li>У додатку можуть бути елементи стороннього вмісту (посилання на відео, зовнішні плеєри, рекламні блоки) — ми не несемо повної відповідальності за зовнішній контент та його політики конфіденційності.</li>
-        <li>Ви погоджуєтесь не використовувати інтерфейс для порушення законів або для розповсюдження матеріалів, що порушують права третіх осіб.</li>
-        <li>Ми залишаємо за собою право вносити зміни до цього тексту угоди та оновлювати функціонал додатку. Про важливі зміни буде повідомлено в оновленнях.</li>
-      </ol>
+<main>
+  <div id="videos"></div>
+  <aside>
+    <h3>Рекомендації</h3>
+    <ul id="side-suggestions"></ul>
+  </aside>
+</main>
 
-      <p class="muted small">Цей текст — зразок довгої угоди користувача, що замінює типовий короткий текст. Якщо у вас є питання щодо умов — зв'яжіться з розробником.</p>
-    </div>
+<div class="search-bar">
+  <input id="searchInput" type="text" placeholder="Пошук відео...">
+  <button id="searchBtn" class="search-btn">Пошук</button>
+</div>
 
-    <div class="modal-footer">
-      <button id="consentDecline" class="btn-secondary">Відмовитись</button>
-      <button id="consentAccept" class="btn-primary">Погоджуюсь і продовжити</button>
-    </div>
+<div id="modal-overlay" class="hidden">
+  <div id="consentModal" class="modal">
+    <h2>Вітаємо у YouFurry!</h2>
+    <p>Цей додаток збирає демо-дані та тестує YouTube API. Натисніть «Прийняти», щоб продовжити.</p>
+    <button id="consentAccept" class="btn">Прийняти</button>
+    <button id="consentDecline" class="btn">Відхилити</button>
   </div>
-
-  <!-- 2) Testing warning -->
   <div id="warningModal" class="modal hidden">
-    <h2>Попередження — Тестування</h2>
-    <div class="modal-body">
-      <p>Це тестова версія програми. Деякі функції можуть працювати некоректно або бути тимчасово відключені. Будь ласка, використовуйте додаток обережно та повідомляйте про баги.</p>
-      <p class="muted small">Мета — перевірити інтерфейс та логіку; не використовуйте додаток для відповідальних дій без додаткової перевірки.</p>
-    </div>
-    <div class="modal-footer">
-      <button id="warningClose" class="btn-primary">Я розумію</button>
-    </div>
+    <h2>Увага!</h2>
+    <p>Це лише тестова версія. Деякі функції можуть працювати некоректно або взагалі не працювати.</p>
+    <button id="warningClose" class="btn">Продовжити</button>
   </div>
-
-  <!-- 3) Registration / Sign in -->
   <div id="authModal" class="modal hidden">
-    <h2>Реєстрація або вхід</h2>
-    <div class="modal-body">
-      <p>Щоб зберігати ваші вподобання та підписки, зареєструйтесь або увійдіть.</p>
-      <div class="auth-buttons">
-        <button id="btn-register" class="btn-primary big">Реєстрація</button>
-        <button id="btn-login" class="btn-secondary big">Увійти</button>
-      </div>
-      <div class="auth-note muted small">Реєстрація тут — демонстраційна. Ніяких реальних облікових записів не створюється.</div>
-    </div>
-    <div class="modal-footer">
-      <button id="authLater" class="btn-link">Пізніше</button>
-    </div>
+    <h2>Реєстрація / Вхід</h2>
+    <p>Щоб отримати повний доступ до функцій, увійдіть або зареєструйтесь. Або натисніть «Пізніше».</p>
+    <button id="btn-register" class="btn">Зареєструватися</button>
+    <button id="btn-login" class="btn">Увійти</button>
+    <button id="authLater" class="btn">Пізніше</button>
   </div>
+</div>
 
-  <script src="script.js"></script>
+<script>
+const YT_API_KEY = "AIzaSyBVqXcayVNDN63l4WpH2HOrTfAqzh3DTXo"; // встав свій ключ
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const videosContainer = document.getElementById("videos");
+
+// Модалки
+const overlay=document.getElementById("modal-overlay");
+const consent=document.getElementById("consentModal");
+const warning=document.getElementById("warningModal");
+const auth=document.getElementById("authModal");
+document.getElementById("consentAccept").onclick=()=>{consent.classList.add("hidden");warning.classList.remove("hidden");};
+document.getElementById("consentDecline").onclick=()=>{overlay.classList.add("hidden");};
+document.getElementById("warningClose").onclick=()=>{warning.classList.add("hidden");auth.classList.remove("hidden");};
+document.getElementById("btn-register").onclick=()=>{localStorage.setItem("youfurry_user","registered");overlay.classList.add("hidden");};
+document.getElementById("btn-login").onclick=()=>{localStorage.setItem("youfurry_user","logged_in");overlay.classList.add("hidden");};
+document.getElementById("authLater").onclick=()=>{overlay.classList.add("hidden");};
+
+if(!localStorage.getItem("youfurry_user")){overlay.classList.remove("hidden");consent.classList.remove("hidden");}
+
+// Пошук YouTube API
+searchBtn.onclick=()=>{let q=searchInput.value.trim();if(q)fetchVideos(q);};
+async function fetchVideos(q){
+  videosContainer.innerHTML="<p>🔎 Завантаження...</p>";
+  try{
+    let res=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q=${encodeURIComponent(q)}&key=${YT_API_KEY}`);
+    let data=await res.json();
+    renderVideos(data.items||[]);
+  }catch(e){videosContainer.innerHTML="<p>❌ Помилка</p>";console.error(e);}
+}
+function renderVideos(videos){
+  if(!videos.length){videosContainer.innerHTML="<p>Нічого не знайдено 😿</p>";return;}
+  videosContainer.innerHTML=videos.map(v=>`<div class="card"><a href="https://www.youtube.com/watch?v=${v.id.videoId}" target="_blank"><div class="thumb"><img src="${v.snippet.thumbnails.medium.url}" style="width:100%;height:150px;object-fit:cover;"></div><div class="meta"><div class="avatar"></div><div><div class="title">${v.snippet.title}</div><div class="sub">${v.snippet.channelTitle}</div></div></div></a></div>`).join("");
+}
+</script>
 </body>
 </html>
